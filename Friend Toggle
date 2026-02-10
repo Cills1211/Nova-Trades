@@ -1,0 +1,71 @@
+-- Wait for game load
+repeat task.wait() until game:IsLoaded()
+local lp = game:GetService("Players").LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- Cleanup existing UI
+if lp.PlayerGui:FindFirstChild("CillsStaticTopUI") then lp.PlayerGui.CillsStaticTopUI:Destroy() end
+
+-- 1. Create the Static Top Bar
+local ScreenGui = Instance.new("ScreenGui", lp.PlayerGui)
+ScreenGui.Name = "CillsStaticTopUI"
+ScreenGui.IgnoreGuiInset = true
+
+local TopBox = Instance.new("Frame", ScreenGui)
+TopBox.BackgroundColor3 = Color3.fromRGB(10, 10, 10) 
+TopBox.Size = UDim2.new(0, 300, 0, 100) -- Increased size for more "presence"
+TopBox.Position = UDim2.new(0.5, -150, 0, 15) 
+TopBox.Active = false 
+TopBox.Draggable = false 
+TopBox.ZIndex = 5
+
+local Corner = Instance.new("UICorner", TopBox)
+Corner.CornerRadius = UDim.new(0, 10)
+
+local Stroke = Instance.new("UIStroke", TopBox)
+Stroke.Thickness = 3 -- Thicker stroke for more "bold" look
+Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Updated Text Labels (Extra Bold)
+local Title = Instance.new("TextLabel", TopBox)
+Title.Size = UDim2.new(1, 0, 1, 0)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBlack -- The boldest font choice
+Title.Text = "Nova Trades\nFRIEND TOGGLE\ndiscord.gg/wYtk7Jh7"
+Title.TextSize = 20 -- Slightly larger text
+Title.ZIndex = 6
+Title.RichText = true 
+
+-- 2. Rainbow Loop (RGB Text and Border)
+task.spawn(function()
+    local h = 0
+    while task.wait() do
+        h = h + (1/250) -- Slightly faster cycle
+        if h > 1 then h = 0 end
+        local col = Color3.fromHSV(h, 0.9, 1) -- Higher saturation for punchier colors
+        Title.TextColor3 = col
+        Stroke.Color = col
+    end
+end)
+
+-- 3. THE "GHOST-GLUE" LOGIC
+task.spawn(function()
+    while task.wait() do
+        for _, ui in pairs(game:GetService("CoreGui"):GetChildren()) do
+            if ui:IsA("ScreenGui") and ui.Name ~= "CillsStaticTopUI" then
+                local hubFrame = ui:FindFirstChildWhichIsA("Frame") or ui:FindFirstChildWhichIsA("ImageLabel")
+                if hubFrame and hubFrame.Visible then
+                    -- Snap position moved lower to accommodate the bigger bar
+                    hubFrame.Position = UDim2.new(0.5, -hubFrame.AbsoluteSize.X/2, 0, 125)
+                end
+            end
+        end
+    end
+end)
+
+-- 4. Load the Luarmor Script
+task.spawn(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://api.luarmor.net/files/v4/loaders/addaa048f939f56db1e4d581a1f2578e.lua"))()
+    end)
+end)
